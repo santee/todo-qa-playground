@@ -95,6 +95,18 @@ PATCH /api/items/{id}/complete
 DELETE /api/items/{id}
 ```
 
+## API Documentation
+
+The API is documented using Swagger/OpenAPI. You can access the Swagger UI at:
+```
+http://localhost:8080/swagger-ui/index.html
+```
+
+The OpenAPI specification is available at:
+```
+http://localhost:8080/v3/api-docs
+```
+
 ## Database
 
 The application uses an H2 in-memory database. You can access the H2 console at:
