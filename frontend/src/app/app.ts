@@ -8,7 +8,7 @@ import { RouterOutlet } from '@angular/router';
   template: `
     <div class="app-container">
       <header>
-        <h1>{{title}}</h1>
+        <h1 [attr.data-testid]="'app-header'">{{title}}</h1>
       </header>
       <main>
         <router-outlet />

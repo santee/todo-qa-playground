@@ -1,5 +1,6 @@
 package dev.alexshevnin.todoqaplayground.frontend;
 
+import dev.alexshevnin.todoqaplayground.frontend.pageobjects.TodoAppPage;
 import io.github.bonigarcia.wdm.WebDriverManager;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
@@ -13,6 +14,7 @@ import org.openqa.selenium.chrome.ChromeOptions;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
@@ -47,15 +49,33 @@ public class FrontendSeleniumTest {
 
     @Test
     public void testFrontendHelloMessage() {
-        // Navigate to the application
-        driver.get("http://localhost:" + port);
+        // Create TodoAppPage instance
+        TodoAppPage todoAppPage = new TodoAppPage(driver, port);
         
-        // Find the h1 element
-        WebElement heading = driver.findElement(By.tagName("h1"));
+        // Navigate to the application
+        todoAppPage.navigateToTodoApp();
+        
+        // Get the header text using the PageObject
+        String headerText = todoAppPage.getHeaderText();
         
         // Verify it contains the expected text
-        String headingText = heading.getText();
-        assertTrue(headingText.contains("Hello, frontend"), 
-                "Heading should contain 'Hello, frontend' but was: " + headingText);
+        assertTrue(headerText.contains("Todo App"),
+                "Header should contain 'Todo App' but was: " + headerText);
+    }
+    
+    @Test
+    public void testTodoAppHeaderContent() {
+        // Create TodoAppPage instance
+        TodoAppPage todoAppPage = new TodoAppPage(driver, port);
+        
+        // Navigate to the application
+        todoAppPage.navigateToTodoApp();
+        
+        // Get the header text using the PageObject
+        String headerText = todoAppPage.getHeaderText();
+        
+        // Verify the exact header text
+        assertEquals("Todo App", headerText,
+                "Header text should be exactly 'Todo App' but was: " + headerText);
     }
 }
