@@ -251,8 +251,9 @@ public class TodoListDetailPage extends BasePage {
     
     /**
      * Navigate back to the todo lists page
+     * @return a new TodoAppPage instance
      */
-    public void navigateBackToLists() {
+    public TodoAppPage navigateBackToLists() {
         try {
             // Wait for the back button to be clickable
             WebElement backButton = waitForElementToBeClickable(BACK_BUTTON);
@@ -261,9 +262,13 @@ public class TodoListDetailPage extends BasePage {
             // Wait for navigation to complete by waiting for the todo lists title to appear
             waitFor(ExpectedConditions.urlContains("/"));
             waitFor(ExpectedConditions.not(ExpectedConditions.urlContains("/lists/")));
+            
+            // Return a new TodoAppPage instance
+            return new TodoAppPage(driver, Integer.parseInt(defaultPageUrl.replace("http://localhost:", "")));
         } catch (Exception e) {
             System.out.println("Error navigating back to lists: " + e.getMessage());
             e.printStackTrace();
+            throw new RuntimeException("Failed to navigate back to todo lists page", e);
         }
     }
     

@@ -123,8 +123,9 @@ public class TodoAppPage extends BasePage {
     /**
      * Click on a todo list by its ID
      * @param listId the ID of the todo list
+     * @return a new TodoListDetailPage instance
      */
-    public void clickOnTodoList(String listId) {
+    public TodoListDetailPage clickOnTodoList(String listId) {
         try {
             // Wait for the element to be clickable
             WebElement listLink = waitForElementToBeClickable("list-link-" + listId);
@@ -133,9 +134,13 @@ public class TodoAppPage extends BasePage {
             // Wait for navigation to complete by waiting for the back button to appear
             // This indicates we're on the detail page
             waitFor(ExpectedConditions.urlContains("/lists/" + listId));
+            
+            // Return a new TodoListDetailPage instance
+            return new TodoListDetailPage(driver, Integer.parseInt(defaultPageUrl.replace("http://localhost:", "")), listId);
         } catch (Exception e) {
             System.out.println("Error clicking on todo list: " + e.getMessage());
             e.printStackTrace();
+            throw new RuntimeException("Failed to navigate to todo list detail page", e);
         }
     }
     
