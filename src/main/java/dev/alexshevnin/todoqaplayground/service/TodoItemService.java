@@ -52,10 +52,11 @@ public class TodoItemService {
                 });
     }
 
-    public Optional<TodoItem> markTodoItemAsCompleted(Long id) {
+    
+    public Optional<TodoItem> toggleTodoItemCompletion(Long id) {
         return todoItemRepository.findById(id)
                 .map(existingItem -> {
-                    existingItem.setCompleted(true);
+                    existingItem.setCompleted(!existingItem.isCompleted());
                     return todoItemRepository.save(existingItem);
                 });
     }

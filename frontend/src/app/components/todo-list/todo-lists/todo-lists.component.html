@@ -1,0 +1,59 @@
+<div class="todo-lists-container">
+  <h2 [attr.data-testid]="'todo-lists-title'">Todo Lists</h2>
+
+  <div class="create-list-form">
+    <form (ngSubmit)="createTodoList()" [attr.data-testid]="'create-list-form'">
+      <div class="form-group">
+        <input
+          type="text"
+          [ngModel]="newListName()"
+          (ngModelChange)="newListName.set($event)"
+          placeholder="Enter list name"
+          [attr.data-testid]="'new-list-input'"
+          required
+        >
+        <button
+          type="submit"
+          [disabled]="!newListName()"
+          [attr.data-testid]="'create-list-button'"
+        >
+          Create List
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <div *ngIf="error()" class="error-message" [attr.data-testid]="'error-message'">
+    {{ error() }}
+  </div>
+
+  <div *ngIf="todoLists().length === 0" class="empty-state" [attr.data-testid]="'empty-state'">
+    No todo lists found. Create your first list above!
+  </div>
+
+  <ul class="todo-lists" *ngIf="todoLists().length > 0" [attr.data-testid]="'todo-lists'">
+    @for (list of todoLists(); track list.id) {
+      <li class="todo-list-item" [attr.data-testid]="'todo-list-item-' + list.id">
+        <div class="list-info">
+          <h3>
+            <a [routerLink]="['/lists', list.id]" [attr.data-testid]="'list-link-' + list.id">
+              {{ list.name }}
+            </a>
+          </h3>
+          <span class="item-count" [attr.data-testid]="'item-count-' + list.id">
+            {{ list.itemCount || 0 }} items
+          </span>
+        </div>
+        <div class="list-actions">
+          <button
+            (click)="deleteTodoList(list.id!)"
+            class="delete-button"
+            [attr.data-testid]="'delete-list-' + list.id"
+          >
+            Delete
+          </button>
+        </div>
+      </li>
+    }
+  </ul>
+</div>

@@ -1,0 +1,33 @@
+<div class="todo-item" [class.completed]="item.completed" [attr.data-testid]="'todo-item-' + item.id">
+  <div class="item-header">
+    <div class="item-status">
+      <input
+        type="checkbox"
+        [checked]="item.completed"
+        (change)="onToggleCompletion()"
+        [attr.data-testid]="'item-checkbox-' + item.id"
+      >
+      <h4>{{ item.title }}</h4>
+    </div>
+    <button
+      (click)="onDeleteItem()"
+      class="delete-button"
+      [attr.data-testid]="'delete-item-' + item.id"
+    >
+      Delete
+    </button>
+  </div>
+
+  <p *ngIf="item.description" class="item-description" [attr.data-testid]="'item-description-' + item.id">
+    {{ item.description }}
+  </p>
+
+  <div class="item-meta">
+    <span class="created-at" [attr.data-testid]="'item-created-' + item.id">
+      Created: {{ item.createdAt | date:'medium' }}
+    </span>
+    <span *ngIf="item.updatedAt" class="updated-at" [attr.data-testid]="'item-updated-' + item.id">
+      Updated: {{ item.updatedAt | date:'medium' }}
+    </span>
+  </div>
+</div>

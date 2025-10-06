@@ -1,0 +1,99 @@
+<div class="todo-list-detail-container">
+  <div class="header">
+    <button (click)="goBack()" class="back-button" [attr.data-testid]="'back-button'">
+      &larr; Back to Lists
+    </button>
+
+    <h2 *ngIf="todoList()" [attr.data-testid]="'todo-list-name'">
+      {{ todoList()?.name }}
+    </h2>
+  </div>
+
+  <div *ngIf="error()" class="error-message" [attr.data-testid]="'error-message'">
+    {{ error() }}
+  </div>
+
+  <div class="create-item-form" [attr.data-testid]="'create-item-form'">
+    <h3>Add New Todo Item</h3>
+    <form (ngSubmit)="createTodoItem()">
+      <div class="form-group">
+        <label for="title">Title</label>
+        <input
+          type="text"
+          id="title"
+          [ngModel]="newItemTitle()"
+          (ngModelChange)="newItemTitle.set($event)"
+          placeholder="Enter title"
+          [attr.data-testid]="'new-item-title'"
+          required
+        >
+      </div>
+
+      <div class="form-group">
+        <label for="description">Description</label>
+        <textarea
+          id="description"
+          [ngModel]="newItemDescription()"
+          (ngModelChange)="newItemDescription.set($event)"
+          placeholder="Enter description"
+          [attr.data-testid]="'new-item-description'"
+          rows="3"
+        ></textarea>
+      </div>
+
+      <button
+        type="submit"
+        [disabled]="!newItemTitle()"
+        [attr.data-testid]="'create-item-button'"
+      >
+        Add Item
+      </button>
+    </form>
+  </div>
+
+  <div class="todo-items-section">
+    <h3>Todo Items</h3>
+
+    <div *ngIf="todoItems().length === 0" class="empty-state" [attr.data-testid]="'empty-items-state'">
+      No todo items found. Add your first item above!
+    </div>
+
+    <ul class="todo-items" *ngIf="todoItems().length > 0" [attr.data-testid]="'todo-items'">
+      @for (item of todoItems(); track item.id) {
+        <li class="todo-item" [class.completed]="item.completed" [attr.data-testid]="'todo-item-' + item.id">
+          <div class="item-header">
+            <div class="item-status">
+              <input
+                type="checkbox"
+                [checked]="item.completed"
+                (change)="toggleTodoItemCompletion(item.id!)"
+                [attr.data-testid]="'item-checkbox-' + item.id"
+              >
+              <h4>{{ item.title }}</h4>
+            </div>
+            <button
+              (click)="deleteTodoItem(item.id!)"
+              class="delete-button"
+              [attr.data-testid]="'delete-item-' + item.id"
+            >
+              Delete
+            </button>
+          </div>
+
+          <p *ngIf="item.description" class="item-description" [attr.data-testid]="'item-description-' + item.id">
+            {{ item.description }}
+          </p>
+
+          <div class="item-meta">
+            <span class="created-at" [attr.data-testid]="'item-created-' + item.id">
+              Created: {{ item.createdAt | date:'medium' }}
+            </span>
+            <span *ngIf="item.updatedAt" class="updated-at" [attr.data-testid]="'item-updated-' + item.id">
+              Updated: {{ item.updatedAt | date:'medium' }}
+            </span>
+          </div>
+        </li>
+      }
+    </ul>
+  </div>
+</div>

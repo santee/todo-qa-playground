@@ -121,19 +121,20 @@ public class TodoItemController {
                 .orElse(new ResponseEntity<>(HttpStatus.NOT_FOUND));
     }
 
-    @Operation(summary = "Mark todo item as completed", description = "Marks an existing todo item as completed")
+    
+    @Operation(summary = "Toggle todo item completion status", description = "Toggles the completion status of an existing todo item")
     @ApiResponses(value = {
-        @ApiResponse(responseCode = "200", description = "Todo item marked as completed successfully",
+        @ApiResponse(responseCode = "200", description = "Todo item completion status toggled successfully",
                     content = @Content(mediaType = "application/json",
                     schema = @Schema(implementation = TodoItemDto.class))),
         @ApiResponse(responseCode = "404", description = "Todo item not found",
                     content = @Content)
     })
-    @PatchMapping("/items/{id}/complete")
-    public ResponseEntity<TodoItemDto> markTodoItemAsCompleted(
-            @Parameter(description = "ID of the todo item to mark as completed") @PathVariable Long id) {
-        return todoItemService.markTodoItemAsCompleted(id)
-                .map(completedTodoItem -> new ResponseEntity<>(todoItemMapper.toDto(completedTodoItem), HttpStatus.OK))
+    @PatchMapping("/items/{id}/toggle")
+    public ResponseEntity<TodoItemDto> toggleTodoItemCompletion(
+            @Parameter(description = "ID of the todo item to toggle completion status") @PathVariable Long id) {
+        return todoItemService.toggleTodoItemCompletion(id)
+                .map(todoItem -> new ResponseEntity<>(todoItemMapper.toDto(todoItem), HttpStatus.OK))
                 .orElse(new ResponseEntity<>(HttpStatus.NOT_FOUND));
     }
 
