@@ -3,6 +3,9 @@ package dev.alexshevnin.todoqaplayground.frontend.pageobjects;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
+import org.openqa.selenium.support.ui.ExpectedConditions;
+import java.util.List;
+import java.util.ArrayList;
 
 /**
  * Page Object for the main Todo App page.
@@ -61,10 +64,21 @@ public class TodoAppPage extends BasePage {
      * @param listName the name of the new list
      */
     public void createTodoList(String listName) {
-        WebElement input = findByTestId(NEW_LIST_INPUT);
+        // Wait for the input element to be visible
+        WebElement input = waitForElementByTestId(NEW_LIST_INPUT);
         input.clear();
         input.sendKeys(listName);
-        clickByTestId(CREATE_LIST_BUTTON);
+        
+        // Wait for the create button to be clickable
+        WebElement createButton = waitForElementToBeClickable(CREATE_LIST_BUTTON);
+        createButton.click();
+        
+        // Wait for the list to be created - either the todo lists container appears or empty state disappears
+        if (elementExistsByTestId(EMPTY_STATE)) {
+            waitForElementToDisappear(EMPTY_STATE);
+        } else {
+            waitForElementExists(TODO_LISTS);
+        }
     }
     
     /**
@@ -72,7 +86,13 @@ public class TodoAppPage extends BasePage {
      * @return true if todo lists are displayed, false otherwise
      */
     public boolean areTodoListsDisplayed() {
-        return elementExistsByTestId(TODO_LISTS);
+        try {
+            // Use explicit wait to check if the element exists
+            return waitForElementExists(TODO_LISTS);
+        } catch (Exception e) {
+            System.out.println("Error checking if todo lists are displayed: " + e.getMessage());
+            return false;
+        }
     }
     
     /**
@@ -80,7 +100,13 @@ public class TodoAppPage extends BasePage {
      * @return true if empty state message is displayed, false otherwise
      */
     public boolean isEmptyStateDisplayed() {
-        return elementExistsByTestId(EMPTY_STATE);
+        try {
+            // Use explicit wait to check if the element exists
+            return waitForElementExists(EMPTY_STATE);
+        } catch (Exception e) {
+            System.out.println("Error checking if empty state is displayed: " + e.getMessage());
+            return false;
+        }
     }
     
     /**
@@ -99,7 +125,18 @@ public class TodoAppPage extends BasePage {
      * @param listId the ID of the todo list
      */
     public void clickOnTodoList(String listId) {
-        clickByTestId("list-link-" + listId);
+        try {
+            // Wait for the element to be clickable
+            WebElement listLink = waitForElementToBeClickable("list-link-" + listId);
+            listLink.click();
+            
+            // Wait for navigation to complete by waiting for the back button to appear
+            // This indicates we're on the detail page
+            waitFor(ExpectedConditions.urlContains("/lists/" + listId));
+        } catch (Exception e) {
+            System.out.println("Error clicking on todo list: " + e.getMessage());
+            e.printStackTrace();
+        }
     }
     
     /**
@@ -107,6 +144,141 @@ public class TodoAppPage extends BasePage {
      * @param listId the ID of the todo list
      */
     public void deleteTodoList(String listId) {
-        clickByTestId("delete-list-" + listId);
+        try {
+            String listItemTestId = "todo-list-item-" + listId;
+            
+            // Wait for the element to be clickable
+            WebElement deleteButton = waitForElementToBeClickable("delete-list-" + listId);
+            deleteButton.click();
+            
+            // Wait for the list item to disappear, confirming deletion
+            waitForElementToDisappear(listItemTestId);
+        } catch (Exception e) {
+            System.out.println("Error deleting todo list: " + e.getMessage());
+            e.printStackTrace();
+        }
+    }
+    
+    /**
+     * Get all todo list items
+     * @return list of WebElements representing todo list items
+     */
+    public List<WebElement> getAllTodoListItems() {
+        try {
+            // Use the waitForElementsByTestIdPrefix method from BasePage
+            return waitForElementsByTestIdPrefix("todo-list-item-");
+        } catch (Exception e) {
+            System.out.println("Error getting todo list items: " + e.getMessage());
+            e.printStackTrace();
+            return new ArrayList<>();
+        }
+    }
+    
+    /**
+     * Get all delete list buttons
+     * @return list of WebElements representing delete list buttons
+     */
+    public List<WebElement> getAllDeleteListButtons() {
+        try {
+            return driver.findElements(By.cssSelector("[data-testid^='delete-list-']"));
+        } catch (Exception e) {
+            System.out.println("Error getting delete list buttons: " + e.getMessage());
+            e.printStackTrace();
+            return new ArrayList<>();
+        }
+    }
+    
+    /**
+     * Find a todo list item by name
+     * @param listName the name of the list to find
+     * @return the WebElement for the list item, or null if not found
+     */
+    public WebElement findTodoListItemByName(String listName) {
+        List<WebElement> listItems = getAllTodoListItems();
+        for (WebElement listItem : listItems) {
+            if (listItem.getText().contains(listName)) {
+                return listItem;
+            }
+        }
+        return null;
+    }
+    
+    /**
+     * Get the ID of a todo list from its list item element
+     * @param listItem the WebElement representing the list item
+     * @return the ID of the todo list
+     */
+    public String getListIdFromListItem(WebElement listItem) {
+        String testId = listItem.getAttribute("data-testid");
+        return testId.replace("todo-list-item-", "");
+    }
+    
+    /**
+     * Find a todo list ID by name
+     * @param listName the name of the list to find
+     * @return the ID of the todo list, or null if not found
+     */
+    public String findTodoListIdByName(String listName) {
+        WebElement listItem = findTodoListItemByName(listName);
+        if (listItem != null) {
+            return getListIdFromListItem(listItem);
+        }
+        return null;
+    }
+    
+    /**
+     * Check if the create list button is enabled
+     * @return true if the button is enabled, false otherwise
+     */
+    public boolean isCreateListButtonEnabled() {
+        try {
+            WebElement button = driver.findElement(By.cssSelector("[data-testid='create-list-button']"));
+            return button.isEnabled();
+        } catch (Exception e) {
+            System.out.println("Error checking if create list button is enabled: " + e.getMessage());
+            e.printStackTrace();
+            return false;
+        }
+    }
+    
+    /**
+     * Delete all todo lists
+     */
+    public void deleteAllTodoLists() {
+        try {
+            // Keep deleting lists until none are left
+            while (true) {
+                List<WebElement> deleteButtons = getAllDeleteListButtons();
+                System.out.println("Found " + deleteButtons.size() + " delete buttons");
+                
+                if (deleteButtons.isEmpty()) {
+                    break;
+                }
+                
+                // Get the first delete button's parent list item ID
+                WebElement deleteButton = deleteButtons.get(0);
+                String buttonId = deleteButton.getAttribute("data-testid");
+                String listId = buttonId.replace("delete-list-", "");
+                String listItemTestId = "todo-list-item-" + listId;
+                
+                // Click the delete button
+                deleteButton.click();
+                
+                // Wait for this specific list item to disappear
+                waitForElementToDisappear(listItemTestId);
+            }
+            
+            // Refresh the page to ensure we're in a clean state
+            driver.navigate().refresh();
+            
+            // Wait for the page to load by waiting for the header
+            waitForElementByTestId(APP_HEADER);
+            
+            // Check if we have the empty state now
+            waitForElementExists(EMPTY_STATE);
+        } catch (Exception e) {
+            System.out.println("Error deleting all todo lists: " + e.getMessage());
+            e.printStackTrace();
+        }
     }
 }
