@@ -2,6 +2,26 @@
 
 A simple REST API for a Todo application built with Spring Boot, JPA, and H2 database.
 
+## Docker
+
+### Building the Docker Image
+
+To build the Docker image, run the following command from the project root:
+
+```bash
+docker build -t todo-api .
+```
+
+### Running the Application in Docker
+
+To run the application in a Docker container:
+
+```bash
+docker run -p 8080:8080 todo-api
+```
+
+The application will be accessible at http://localhost:8080
+
 ## API Endpoints
 
 ### Todo Lists
