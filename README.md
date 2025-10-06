@@ -1,0 +1,108 @@
+# Todo API
+
+A simple REST API for a Todo application built with Spring Boot, JPA, and H2 database.
+
+## API Endpoints
+
+### Todo Lists
+
+#### Get All Todo Lists
+```
+GET /api/lists
+```
+
+#### Get Todo List by ID
+```
+GET /api/lists/{id}
+```
+
+#### Create Todo List
+```
+POST /api/lists
+```
+Request body:
+```json
+{
+  "name": "My Todo List"
+}
+```
+
+#### Update Todo List
+```
+PUT /api/lists/{id}
+```
+Request body:
+```json
+{
+  "name": "Updated Todo List Name"
+}
+```
+
+#### Delete Todo List
+```
+DELETE /api/lists/{id}
+```
+
+### Todo Items
+
+#### Get All Todo Items
+```
+GET /api/items
+```
+
+#### Get Todo Items by List ID
+```
+GET /api/lists/{listId}/items
+```
+
+#### Get Todo Item by ID
+```
+GET /api/items/{id}
+```
+
+#### Create Todo Item
+```
+POST /api/lists/{listId}/items
+```
+Request body:
+```json
+{
+  "title": "Task Title",
+  "description": "Task Description"
+}
+```
+
+#### Update Todo Item
+```
+PUT /api/items/{id}
+```
+Request body:
+```json
+{
+  "title": "Updated Task Title",
+  "description": "Updated Task Description",
+  "completed": true
+}
+```
+
+#### Mark Todo Item as Completed
+```
+PATCH /api/items/{id}/complete
+```
+
+#### Delete Todo Item
+```
+DELETE /api/items/{id}
+```
+
+## Database
+
+The application uses an H2 in-memory database. You can access the H2 console at:
+```
+http://localhost:8080/h2-console
+```
+
+Connection details:
+- JDBC URL: `jdbc:h2:mem:tododb`
+- Username: `sa`
+- Password: `password`
