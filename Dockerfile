@@ -8,11 +8,14 @@ COPY gradlew build.gradle settings.gradle ./
 # Download dependencies
 RUN ./gradlew dependencies --no-daemon
 
+# Copy frontend files
+COPY frontend/ frontend/
+
 # Copy source code
 COPY src/ src/
 
-# Build the application
-RUN ./gradlew build --no-daemon -x test
+# Build the entire application (frontend + backend) using Gradle
+RUN ./gradlew buildAll --no-daemon -x test
 
 # Runtime stage
 FROM eclipse-temurin:21-jre

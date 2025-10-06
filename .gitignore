@@ -35,3 +35,6 @@ out/
 
 ### VS Code ###
 .vscode/
+/src/main/resources/static/browser/
+/src/main/resources/static/3rdpartylicenses.txt
+/src/main/resources/static/prerendered-routes.json

@@ -1,15 +1,19 @@
-# Todo API
+# Todo Application
 
-A simple REST API for a Todo application built with Spring Boot, JPA, and H2 database.
+A full-stack Todo application with an Angular frontend and Spring Boot backend API.
+
+## Frontend and Backend Integration
+
+This application now includes an integrated Angular frontend served directly from the Spring Boot application. For details on the integration and build process, see [INTEGRATION.md](INTEGRATION.md).
 
 ## Docker
 
 ### Building the Docker Image
 
-To build the Docker image, run the following command from the project root:
+To build the Docker image (including both frontend and backend), run the following command from the project root:
 
 ```bash
-docker build -t todo-api .
+docker build -t todo-app .
 ```
 
 ### Running the Application in Docker
@@ -17,10 +21,12 @@ docker build -t todo-api .
 To run the application in a Docker container:
 
 ```bash
-docker run -p 8080:8080 todo-api
+docker run -p 8080:8080 todo-app
 ```
 
 The application will be accessible at http://localhost:8080
+
+The Docker image now includes both the Angular frontend and Spring Boot backend. The frontend is served at the root URL, and the API endpoints are available at `/api/*`.
 
 ## API Endpoints
 

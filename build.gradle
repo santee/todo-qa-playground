@@ -3,6 +3,7 @@ plugins {
     id 'org.springframework.boot' version '3.5.6'
     id 'io.spring.dependency-management' version '1.1.7'
     id 'org.asciidoctor.jvm.convert' version '3.3.2'
+    id 'com.github.node-gradle.node' version '7.0.2'
 }
 
 group = 'dev.alexshevnin'
@@ -58,4 +59,44 @@ tasks.named('test') {
 tasks.named('asciidoctor') {
     inputs.dir snippetsDir
     dependsOn test
+}
+
+// Node configuration for Angular frontend
+node {
+    version = '20.19.0'
+    npmVersion = '10.2.4'
+    download = true
+    workDir = file("${buildDir}/nodejs")
+    npmWorkDir = file("${buildDir}/npm")
+    nodeProjectDir = file("${projectDir}/frontend")
+}
+
+
+// Task to install frontend dependencies
+tasks.register('installFrontendDependencies', NpmTask) {
+    args = ['install']
+    def frontendDir = file("${projectDir}/frontend")
+    execOverrides {
+        it.workingDir = frontendDir
+    }
+}
+
+// Task to build the Angular application
+tasks.register('buildAngular', NpmTask) {
+    dependsOn installFrontendDependencies
+    def outputPath = "${projectDir}/src/main/resources/static"
+    def frontendDir = file("${projectDir}/frontend")
+    args = ['run', 'build', '--', '--output-path', outputPath]
+    execOverrides {
+        it.workingDir = frontendDir
+    }
+}
+
+// Make the processResources task depend on the Angular build
+processResources.dependsOn buildAngular
+
+// Task to build the entire application (Spring Boot + Angular)
+tasks.register('buildAll') {
+    dependsOn clean, build
+    description = 'Builds the entire application (Spring Boot + Angular)'
 }
