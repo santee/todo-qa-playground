@@ -36,6 +36,11 @@ public class TodoListDetailPage extends BasePage {
         super(driver, port);
         this.listId = listId;
     }
+
+    public TodoListDetailPage(WebDriver driver, String url, String listId) {
+        super(driver, url);
+        this.listId = listId;
+    }
     
     /**
      * Navigate to the Todo List Detail page
@@ -264,7 +269,7 @@ public class TodoListDetailPage extends BasePage {
             waitFor(ExpectedConditions.not(ExpectedConditions.urlContains("/lists/")));
             
             // Return a new TodoAppPage instance
-            return new TodoAppPage(driver, Integer.parseInt(defaultPageUrl.replace("http://localhost:", "")));
+            return new TodoAppPage(driver, defaultPageUrl);
         } catch (Exception e) {
             System.out.println("Error navigating back to lists: " + e.getMessage());
             e.printStackTrace();

@@ -30,6 +30,10 @@ public class TodoAppPage extends BasePage {
     public TodoAppPage(WebDriver driver, int port) {
         super(driver, port);
     }
+
+    public TodoAppPage(WebDriver driver, String baseUrl) {
+        super(driver, baseUrl);
+    }
     
     /**
      * Navigate to the Todo App main page
@@ -136,7 +140,7 @@ public class TodoAppPage extends BasePage {
             waitFor(ExpectedConditions.urlContains("/lists/" + listId));
             
             // Return a new TodoListDetailPage instance
-            return new TodoListDetailPage(driver, Integer.parseInt(defaultPageUrl.replace("http://localhost:", "")), listId);
+            return new TodoListDetailPage(driver, defaultPageUrl, listId);
         } catch (Exception e) {
             System.out.println("Error clicking on todo list: " + e.getMessage());
             e.printStackTrace();
