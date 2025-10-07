@@ -15,7 +15,7 @@ COPY frontend/ frontend/
 COPY src/ src/
 
 # Build the entire application (frontend + backend) using Gradle
-RUN ./gradlew buildAll --no-daemon -x test
+RUN ./gradlew bootJar --no-daemon -x test
 
 # Runtime stage
 FROM eclipse-temurin:21-jre
